@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FazzLab — Sewa Server &amp; VPS</title>
+    <meta name="description" content="FazzLab: sewa server dan VPS dengan provision instan, QRIS, subdomain otomatis, backup Telegram, dan autoheal.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f97316'/%3E%3Cpath d='M18 14h28v10H30v8h14v10H30v18H18z' fill='%230a0a0a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --surface-2: #1c1c1c;
+            --ink: #fafaf9;
+            --muted: #a8a29e;
+            --orange: #f97316;
+            --orange-dark: #ea580c;
+            --line: #f97316;
+            --black: #000000;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: auto; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .skip {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            background: var(--orange);
+            color: var(--black);
+            padding: 10px 16px;
+            z-index: 10;
+        }
+        .skip:focus { left: 12px; top: 12px; }
+
+        .wrap {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .site-header {
+            border-bottom: 2px solid var(--line);
+            background: var(--bg);
+            position: relative;
+        }
+
+        .nav-toggle {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .hamburger {
+            display: none;
+            width: 44px;
+            height: 40px;
+            border: 2px solid var(--line);
+            background: var(--surface);
+            box-shadow: 3px 3px 0 var(--black);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .hamburger span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--orange);
+        }
+        .nav-toggle:focus-visible ~ .nav .hamburger {
+            outline: 2px solid var(--orange);
+            outline-offset: 3px;
+        }
+        .nav-toggle:checked ~ .nav .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .nav-toggle:checked ~ .nav .hamburger span:nth-child(2) { opacity: 0; }
+        .nav-toggle:checked ~ .nav .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        .nav-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            cursor: pointer;
+        }
+
+        .nav-drawer {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: min(320px, 86vw);
+            background: var(--surface);
+            border-left: 2px solid var(--line);
+            box-shadow: -8px 0 0 var(--black);
+            padding: 76px 24px 24px;
+            flex-direction: column;
+            z-index: 60;
+        }
+        .drawer-close {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            width: 34px;
+            height: 34px;
+            border: 2px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--orange);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .drawer-title {
+            color: var(--orange);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            margin: 0 0 12px;
+            text-transform: uppercase;
+        }
+        .nav-drawer a:not(.btn) {
+            border-bottom: 1px solid #333;
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 700;
+            padding: 12px 0;
+        }
+        .nav-drawer a:not(.btn):hover { color: var(--orange); }
+        .nav-drawer .btn { margin-top: 14px; }
+
+        .nav {
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: -0.04em;
+            color: var(--ink);
+        }
+        .brand span { color: var(--orange); }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .nav-links a:hover { color: var(--orange); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--black);
+            background: var(--orange);
+            color: var(--black);
+            font-weight: 800;
+            font-size: 14px;
+            padding: 12px 20px;
+            box-shadow: 5px 5px 0 var(--black);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .btn:hover { background: var(--orange-dark); }
+        .btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--black); }
+        .btn-small { padding: 9px 14px; font-size: 12px; box-shadow: 3px 3px 0 var(--black); }
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--ink);
+            border-color: var(--line);
+        }
+        .btn-ghost:hover { background: var(--surface-2); }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 48px;
+            align-items: center;
+            padding: 80px 0 64px;
+        }
+
+        .kicker {
+            color: var(--orange);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin: 0 0 18px;
+        }
+
+        h1 {
+            font-size: clamp(34px, 5.2vw, 60px);
+            line-height: 1.05;
+            letter-spacing: -0.05em;
+            margin: 0 0 20px;
+        }
+        h1 span { color: var(--orange); }
+
+        .lead {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 640px;
+            margin: 0 0 28px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .chip {
+            border: 2px solid #3a3a3a;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            text-transform: uppercase;
+        }
+
+        .hero-card {
+            border: 2px solid var(--line);
+            background: var(--surface);
+            box-shadow: 8px 8px 0 var(--black);
+            padding: 0;
+        }
+        .hero-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--line);
+            padding: 14px 18px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .hero-card-head a { color: var(--orange); }
+        .hero-card ul {
+            list-style: none;
+            margin: 0;
+            padding: 18px;
+        }
+        .hero-card li {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid #333;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        .hero-card li:last-child { border-bottom: 0; }
+        .hero-card li span:last-child { color: var(--orange); font-weight: 700; }
+        .terminal {
+            border-top: 2px solid var(--line);
+            background: #080808;
+            color: #d6d3d1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            padding: 16px 18px;
+        }
+        .terminal b { color: var(--orange); }
+
+        .section { padding: 56px 0; border-top: 2px solid #262626; }
+        .section-head { margin-bottom: 32px; }
+        .section-head h2 {
+            font-size: clamp(26px, 3.4vw, 38px);
+            letter-spacing: -0.04em;
+            line-height: 1.15;
+            margin: 0 0 10px;
+        }
+        .section-head p { color: var(--muted); margin: 0; max-width: 680px; }
+
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .card {
+            border: 2px solid #333;
+            background: var(--surface);
+            padding: 24px;
+            box-shadow: 6px 6px 0 var(--black);
+        }
+        .card h3 { margin: 0 0 8px; font-size: 18px; }
+        .card p { color: var(--muted); margin: 0; font-size: 14px; }
+        .card .num {
+            color: var(--orange);
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .price {
+            border-color: var(--line);
+            display: flex;
+            flex-direction: column;
+        }
+        .price.featured { background: var(--surface-2); border-width: 3px; }
+        .price .label {
+            color: var(--orange);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .price h3 { font-size: 22px; margin: 8px 0 4px; }
+        .price .amount {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            margin: 12px 0 0;
+        }
+        .price .amount small { font-size: 14px; color: var(--muted); font-weight: 600; }
+        .price ul {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 24px;
+            flex: 1;
+        }
+        .price li {
+            border-bottom: 1px solid #333;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #d6d3d1;
+        }
+        .price li::before { content: '■ '; color: var(--orange); }
+        .price .btn { width: 100%; }
+
+        .steps { counter-reset: step; }
+        .step { position: relative; padding-left: 44px; }
+        .step::before {
+            counter-increment: step;
+            content: counter(step, decimal-leading-zero);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--line);
+            color: var(--orange);
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cta-band {
+            border: 3px solid var(--line);
+            background: var(--surface);
+            box-shadow: 8px 8px 0 var(--black);
+            padding: 36px;
+            margin: 56px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+        .cta-band h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.04em; }
+        .cta-band p { margin: 0; color: var(--muted); }
+
+        .site-footer {
+            border-top: 2px solid var(--line);
+            background: #080808;
+            padding: 28px 0;
+        }
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .footer-inner a { color: var(--orange); font-weight: 700; }
+        .footer-inner a:hover { color: var(--ink); }
+
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; padding-top: 56px; }
+            .hero-card { max-width: 520px; }
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 760px) {
+            .nav { min-height: 64px; }
+            .nav-links, .nav > .btn { display: none; }
+            .hamburger { display: flex; }
+            .nav-toggle:checked ~ .nav-backdrop { display: block; }
+            .nav-toggle:checked ~ .nav-drawer { display: flex; }
+        }
+
+        @media (max-width: 600px) {
+            .nav { min-height: auto; padding: 14px 0; }
+            .nav-links { gap: 14px; }
+            .hero { padding: 44px 0 40px; }
+            .lead { font-size: 16px; }
+            .section { padding: 40px 0; }
+            .card, .cta-band { box-shadow: 4px 4px 0 var(--black); }
+            .cta-band { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+
+<header class="site-header">
+    <input class="nav-toggle" type="checkbox" id="nav-toggle" aria-label="Buka menu navigasi">
+    <nav class="wrap nav" aria-label="Navigasi utama">
+        <a class="brand" href="/">FAZZ<span>LAB</span></a>
+        <div class="nav-links">
+            <a href="#fitur">Fitur</a>
+            <a href="#harga">Paket</a>
+            <a href="#cara">Cara Pesan</a>
+            <a href="https://pnl.fazzlab.cloud/giveaway">Giveaway</a>
+            <a href="https://pnl.fazzlab.cloud/status">Status</a>
+        </div>
+        <a class="btn btn-small" href="https://pnl.fazzlab.cloud/auth/register">Daftar</a>
+        <label class="hamburger" for="nav-toggle" aria-label="Buka menu">
+            <span></span><span></span><span></span>
+        </label>
+    </nav>
+    <label class="nav-backdrop" for="nav-toggle" aria-label="Tutup menu"></label>
+    <nav class="nav-drawer" aria-label="Navigasi seluler">
+        <label class="drawer-close" for="nav-toggle" aria-label="Tutup menu">&times;</label>
+        <p class="drawer-title">Menu FazzLab</p>
+        <a href="#fitur">Fitur</a>
+        <a href="#harga">Paket</a>
+        <a href="#cara">Cara Pesan</a>
+        <a href="https://pnl.fazzlab.cloud/giveaway">Giveaway</a>
+        <a href="https://pnl.fazzlab.cloud/status">Status</a>
+        <a class="btn" href="https://pnl.fazzlab.cloud/auth/register">Daftar</a>
+        <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud">Masuk Panel</a>
+    </nav>
+</header>
+
+<main id="main">
+    <section class="hero wrap">
+        <div>
+            <p class="kicker">Panel Server &middot; Sewa VPS &middot; Provision Instan</p>
+            <h1>Server untuk belajar, <span>bereksperimen</span>, dan produksi.</h1>
+            <p class="lead">Sewa server dan VPS dengan panel yang sederhana. Bayar pakai QRIS, server langsung aktif, subdomain otomatis, backup berjalan sendiri.</p>
+            <div class="actions">
+                <a class="btn" href="#harga">Lihat Paket</a>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud">Masuk Panel</a>
+            </div>
+            <div class="chips">
+                <span class="chip">QRIS</span>
+                <span class="chip">Subdomain Otomatis</span>
+                <span class="chip">Backup Telegram</span>
+                <span class="chip">Autoheal</span>
+            </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Ringkasan layanan">
+            <div class="hero-card-head">
+                <span>Layanan FazzLab</span>
+                <a href="https://pnl.fazzlab.cloud/status">Status &rarr;</a>
+            </div>
+            <ul>
+                <li><span>Panel</span><span>Online</span></li>
+                <li><span>Node Wings</span><span>Online</span></li>
+                <li><span>Gateway QRIS</span><span>Aktif</span></li>
+                <li><span>Cloudflare Tunnel</span><span>Terhubung</span></li>
+                <li><span>Provisioning</span><span>30 detik</span></li>
+            </ul>
+            <div class="terminal">&gt; fazz info<br><b>FazzLab ready.</b><br>node: online<br>tunnel: connected<br>backup: scheduled</div>
+        </aside>
+    </section>
+
+    <section class="section wrap" id="fitur">
+        <div class="section-head">
+            <h2>Semua yang kamu butuhkan, tanpa ribet.</h2>
+            <p>Fokus pada aplikasi kamu. Urusan server, domain, pembayaran, dan backup kami yang jaga.</p>
+        </div>
+        <div class="grid grid-3">
+            <article class="card"><span class="num">01</span><h3>Provision Instan</h3><p>Pilih paket, bayar, lalu server langsung siap dipakai. Tidak perlu tunggu manual.</p></article>
+            <article class="card"><span class="num">02</span><h3>QRIS &amp; Invoice</h3><p>Bayar lewat QRIS, invoice otomatis, status pembayaran dicek langsung di panel.</p></article>
+            <article class="card"><span class="num">03</span><h3>Subdomain Otomatis</h3><p>Setiap server dapat subdomain sendiri lewat Cloudflare Tunnel. Bisa pasang domain kustom juga.</p></article>
+            <article class="card"><span class="num">04</span><h3>Backup Terjadwal</h3><p>Backup harian/mingguan/bulanan dengan retensi jelas. Kirim arsip ke Telegram bila mau.</p></article>
+            <article class="card"><span class="num">05</span><h3>Autoheal per Egg</h3><p>Server mati? Autoheal restart otomatis setelah beberapa kali gagal, dengan cooldown dan notifikasi.</p></article>
+            <article class="card"><span class="num">06</span><h3>Health Score</h3><p>Nilai kesehatan server 0–100: Wings, backup, domain, autoheal, dan status layanan jadi satu angka.</p></article>
+        </div>
+    </section>
+
+    <section class="section wrap" id="harga">
+        <div class="section-head">
+            <h2>Paket sederhana, harga jelas.</h2>
+            <p>Semua paket aktif 30 hari. Detail kuota dan add-on bisa dilihat di halaman pricing panel.</p>
+        </div>
+        <div class="grid grid-3">
+            <article class="card price">
+                <span class="label">Pelajar</span>
+                <h3>Untuk belajar &amp; tugas</h3>
+                <p class="amount">Rp5.000 <small>/ 30 hari</small></p>
+                <ul>
+                    <li>Provision server instan</li>
+                    <li>Subdomain otomatis</li>
+                    <li>Backup harian</li>
+                    <li>Akses panel penuh</li>
+                </ul>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Pelajar</a>
+            </article>
+            <article class="card price featured">
+                <span class="label">Hobby &middot; Populer</span>
+                <h3>Untuk project pribadi</h3>
+                <p class="amount">Rp10.000 <small>/ 30 hari</small></p>
+                <ul>
+                    <li>Semua fitur Pelajar</li>
+                    <li>Domain kustom</li>
+                    <li>Bandwidth top up</li>
+                    <li>Riwayat file &amp; restore per file</li>
+                </ul>
+                <a class="btn" href="https://pnl.fazzlab.cloud/pricing">Pilih Hobby</a>
+            </article>
+            <article class="card price">
+                <span class="label">Pro-Pelajar</span>
+                <h3>Untuk kebutuhan serius</h3>
+                <p class="amount">Rp20.000 <small>/ 30 hari</small></p>
+                <ul>
+                    <li>Semua fitur Hobby</li>
+                    <li>Secrets Vault</li>
+                    <li>Autoheal per egg</li>
+                    <li>Prioritas dukungan</li>
+                </ul>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Pro</a>
+            </article>
+        </div>
+    </section>
+
+    <section class="section wrap" id="cara">
+        <div class="section-head">
+            <h2>Tiga langkah langsung jalan.</h2>
+            <p>Tidak ada formulir panjang. Tidak perlu konfigurasi manual.</p>
+        </div>
+        <div class="grid grid-3 steps">
+            <article class="card step"><h3>Pilih paket</h3><p>Buka halaman pricing, pilih paket yang cocok, lalu lanjut ke checkout.</p></article>
+            <article class="card step"><h3>Bayar QRIS</h3><p>Scan QRIS, pembayaran diverifikasi otomatis. Bisa juga kirim bukti manual.</p></article>
+            <article class="card step"><h3>Server aktif</h3><p>Provision berjalan sendiri. Cek alamat server dan mulai deploy aplikasi kamu.</p></article>
+        </div>
+    </section>
+
+    <section class="cta-band wrap">
+        <div>
+            <h2>Siap mulai?</h2>
+            <p>Masuk panel atau daftar dulu. Semua paket bisa diperpanjang kapan saja.</p>
+        </div>
+        <div class="actions" style="margin: 0;">
+            <a class="btn" href="https://pnl.fazzlab.cloud/auth/register">Daftar Sekarang</a>
+            <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Lihat Pricing</a>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <span><strong style="color:#fafaf9;">FAZZLAB</strong> &middot; Panel server &amp; VPS.</span>
+        <span>
+            <a href="https://pnl.fazzlab.cloud">Panel</a> &middot;
+            <a href="https://pnl.fazzlab.cloud/giveaway">Giveaway</a> &middot;
+            <a href="https://pnl.fazzlab.cloud/status">Status</a> &middot;
+            <a href="https://pnl.fazzlab.cloud/orders">Pesanan</a>
+        </span>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        var toggle = document.getElementById('nav-toggle');
+        if (!toggle) {
+            return;
+        }
+
+        document.querySelectorAll('.nav-drawer a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                toggle.checked = false;
+            });
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                toggle.checked = false;
+            }
+        });
+    })();
+</script>
+</body>
+</html>

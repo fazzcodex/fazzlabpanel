@@ -1,0 +1,179 @@
+diff --git a/environment/docker/container.go b/environment/docker/container.go
+index 573d0ec..2930e38 100644
+--- a/environment/docker/container.go
++++ b/environment/docker/container.go
+@@ -289,6 +289,17 @@ func (e *Environment) Create() error {
+ 		}
+ 	}
+ 
++	// FazzLab VPS images need a writable root filesystem and working setuid
++	// binaries (sudo/apt). Wings defaults to a read-only root and
++	// no-new-privileges, which makes `sudo` and `apt install` fail inside the
++	// container. This is opt-in based on the image name only.
++	securityOpt := []string{"no-new-privileges"}
++	readonlyRootfs := true
++	if isFazzLabVpsImage(e.meta.Image) {
++		securityOpt = nil
++		readonlyRootfs = false
++	}
++
+ 	hostConf := &container.HostConfig{
+ 		PortBindings: a.DockerBindings(),
+ 
+@@ -314,8 +325,8 @@ func (e *Environment) Create() error {
+ 		// about anything else in it.
+ 		LogConfig: cfg.Docker.ContainerLogConfig(),
+ 
+-		SecurityOpt:    []string{"no-new-privileges"},
+-		ReadonlyRootfs: true,
++		SecurityOpt:    securityOpt,
++		ReadonlyRootfs: readonlyRootfs,
+ 		CapDrop: []string{
+ 			"setpcap", "mknod", "audit_write", "net_raw", "dac_override",
+ 			"fowner", "fsetid", "net_bind_service", "sys_chroot", "setfcap",
+@@ -430,6 +441,17 @@ func (e *Environment) ensureImageExists(img string) error {
+ 		return nil
+ 	}
+ 
++	// FazzLab VPS images are built locally on the node. Docker Hub does not host
++	// them, so attempting a remote pull only stalls startup before Wings falls
++	// back to the local image.
++	if isFazzLabVpsImage(img) {
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++		if _, err := e.client.ImageInspect(ctx, strings.TrimPrefix(img, "~")); err == nil {
++			return nil
++		}
++	}
++
+ 	// Give it up to 15 minutes to pull the image. I think this should cover 99.8% of cases where an
+ 	// image pull might fail. I can't imagine it will ever take more than 15 minutes to fully pull
+ 	// an image. Let me know when I am inevitably wrong here...
+@@ -520,3 +542,105 @@ func (e *Environment) convertMounts() []mount.Mount {
+ 	}
+ 	return out
+ }
++
++// isFazzLabVpsImage returns true for the FazzLab VPS images. Those images are
++// meant to behave like a regular VPS (sudo, apt, npm, etc.), so Wings relaxes
++// its read-only root and no-new-privileges defaults for them.
++func isFazzLabVpsImage(image string) bool {
++	return strings.HasPrefix(strings.TrimPrefix(image, "~"), "fazzlab/vps-")
++}
++
++// vpsContainerReusable reports whether the existing container can be kept
++// instead of being removed and recreated. Reusing it preserves packages
++// installed with apt/npm/pip inside the container across restarts. The
++// container is only reused when the image and the runtime settings sent by the
++// Panel still match, so changes to memory/CPU, allocations, or mounts are
++// still applied on the next start.
++func (e *Environment) vpsContainerReusable(c container.InspectResponse) bool {
++	if c.HostConfig == nil || c.Config == nil {
++		return false
++	}
++
++	var reasons []string
++
++	image := strings.TrimPrefix(e.meta.Image, "~")
++	if img, err := e.client.ImageInspect(context.Background(), image); err != nil {
++		reasons = append(reasons, "image not available")
++	} else if c.Image != img.ID {
++		reasons = append(reasons, "image changed")
++	}
++
++	// Make sure the existing container was created with the relaxed VPS
++	// settings; older containers (read-only root/no-new-privileges) must be
++	// recreated once.
++	if c.HostConfig.ReadonlyRootfs || len(c.HostConfig.SecurityOpt) > 0 {
++		reasons = append(reasons, "old container settings")
++	}
++
++	desired := e.Configuration.Limits().AsContainerResources()
++	hc := c.HostConfig
++	if hc.Memory != desired.Memory ||
++		hc.MemoryReservation != desired.MemoryReservation ||
++		hc.MemorySwap != desired.MemorySwap ||
++		hc.CPUQuota != desired.CPUQuota ||
++		hc.CPUPeriod != desired.CPUPeriod ||
++		hc.CPUShares != desired.CPUShares ||
++		hc.CpusetCpus != desired.CpusetCpus ||
++		hc.BlkioWeight != desired.BlkioWeight {
++		reasons = append(reasons, "resource limits changed")
++	}
++
++	if (hc.PidsLimit == nil) != (desired.PidsLimit == nil) ||
++		(hc.PidsLimit != nil && *hc.PidsLimit != *desired.PidsLimit) {
++		reasons = append(reasons, "process limit changed")
++	}
++
++	// OomKillDisable tidak dibandingkan: pada cgroup v2 Docker membuang nilai
++	// ini, sehingga selalu terlihat berbeda meski konfigurasi tidak berubah.
++
++	wantMounts := e.convertMounts()
++	if len(hc.Mounts) != len(wantMounts) {
++		reasons = append(reasons, "mount count changed")
++	} else {
++		for i := range wantMounts {
++			if hc.Mounts[i].Source != wantMounts[i].Source ||
++				hc.Mounts[i].Target != wantMounts[i].Target ||
++				hc.Mounts[i].ReadOnly != wantMounts[i].ReadOnly {
++				reasons = append(reasons, "mount changed")
++				break
++			}
++		}
++	}
++
++	allocations := e.Configuration.Allocations()
++	ports := allocations.DockerBindings()
++	portsMatch := len(ports) == len(hc.PortBindings)
++	if portsMatch {
++		for port, want := range ports {
++			got, ok := hc.PortBindings[port]
++			if !ok || len(got) != len(want) {
++				portsMatch = false
++				break
++			}
++			for i := range want {
++				if got[i].HostIP != want[i].HostIP || got[i].HostPort != want[i].HostPort {
++					portsMatch = false
++					break
++				}
++			}
++			if !portsMatch {
++				break
++			}
++		}
++	}
++	if !portsMatch {
++		reasons = append(reasons, "allocations changed")
++	}
++
++	if len(reasons) > 0 {
++		e.log().WithField("reasons", reasons).Debug("vps container will be recreated instead of reused")
++		return false
++	}
++
++	return true
++}
+diff --git a/environment/docker/power.go b/environment/docker/power.go
+index be6cfa6..98a1185 100644
+--- a/environment/docker/power.go
++++ b/environment/docker/power.go
+@@ -24,6 +24,17 @@ import (
+ // a bootable state. This ensures that unexpected container deletion while Wings
+ // is running does not result in the server becoming un-bootable.
+ func (e *Environment) OnBeforeStart(ctx context.Context) error {
++	// FazzLab VPS containers menyimpan perubahan root filesystem (apt, npm -g,
++	// pip, dan sejenisnya) antar restart. Wings default selalu menghapus dan
++	// membuat ulang container, sehingga paket yang dipasang pengguna hilang.
++	// Container hanya dipakai ulang bila image dan konfigurasi penting masih
++	// sama, sehingga perubahan resource/allocation/mount tetap diterapkan.
++	if isFazzLabVpsImage(e.meta.Image) {
++		if c, err := e.ContainerInspect(ctx); err == nil && e.vpsContainerReusable(c) {
++			return nil
++		}
++	}
++
+ 	// Always destroy and re-create the server container to ensure that synced data from the Panel is used.
+ 	if err := e.client.ContainerRemove(ctx, e.Id, container.RemoveOptions{RemoveVolumes: true}); err != nil {
+ 		if !cerrdefs.IsNotFound(err) {

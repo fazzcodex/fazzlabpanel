@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* FazzLab light theme overrides */
+html[data-theme='light'] {
+    color-scheme: light;
+}
+
+html[data-theme='light'] body {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+}
+
+html[data-theme='light'] .bg-neutral-900,
+html[data-theme='light'] .bg-gray-900,
+html[data-theme='light'] .bg-black {
+    background-color: #ffffff !important;
+}
+
+html[data-theme='light'] .bg-neutral-800,
+html[data-theme='light'] .bg-gray-800 {
+    background-color: #f1f5f9 !important;
+}
+
+html[data-theme='light'] .text-neutral-100,
+html[data-theme='light'] .text-gray-50 {
+    color: #0f172a !important;
+}
+
+html[data-theme='light'] .text-neutral-200,
+html[data-theme='light'] .text-gray-200 {
+    color: #1e293b !important;
+}
+
+html[data-theme='light'] .text-neutral-300 {
+    color: #334155 !important;
+}
+
+html[data-theme='light'] .text-neutral-400,
+html[data-theme='light'] .text-gray-400,
+html[data-theme='light'] .text-gray-500 {
+    color: #475569 !important;
+}
+
+html[data-theme='light'] .bg-neutral-700,
+html[data-theme='light'] .bg-gray-700 {
+    background-color: #e2e8f0 !important;
+}
+
+html[data-theme='light'] .bg-gray-600 {
+    background-color: #cbd5e1 !important;
+}
+
+html[data-theme='light'] .text-neutral-500,
+html[data-theme='light'] .text-gray-300 {
+    color: #64748b !important;
+}
+
+html[data-theme='light'] .border-neutral-700,
+html[data-theme='light'] .border-gray-700,
+html[data-theme='light'] .border-neutral-600,
+html[data-theme='light'] .border-gray-600 {
+    border-color: #cbd5e1 !important;
+}

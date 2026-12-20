@@ -1,0 +1,7 @@
+assets/*
+!assets/manifest.json
+!assets/*.js
+!assets/*.css
+!assets/*.woff2
+!assets/svgs
+!assets/svgs/*.svg

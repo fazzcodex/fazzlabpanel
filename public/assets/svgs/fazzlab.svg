@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="FazzLab logo">
+  <defs>
+    <linearGradient id="fazzlab-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b120c" />
+      <stop offset="100%" stop-color="#241609" />
+    </linearGradient>
+    <linearGradient id="fazzlab-mark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#f97316" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="56" fill="url(#fazzlab-bg)" />
+  <rect x="24" y="24" width="208" height="208" rx="50" fill="none" stroke="#3b2415" stroke-width="4" />
+  <path d="M76 64h104a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-72v28h52a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-52v36a8 8 0 0 1-8 8H76a8 8 0 0 1-8-8V72a8 8 0 0 1 8-8z" fill="url(#fazzlab-mark)" />
+  <circle cx="186" cy="182" r="10" fill="#fdba74" opacity="0.9" />
+</svg>
