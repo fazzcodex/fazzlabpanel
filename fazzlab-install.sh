@@ -602,19 +602,21 @@ install_panel() {
     detect_os
     detect_php
     print_banner
-    local existing_url
-    existing_url="$(existing_env_value APP_URL)"
-    if [[ -n "$existing_url" && "$existing_url" != 'null' ]]; then
-        if [[ -z "$APP_URL" ]]; then
-            APP_URL="$existing_url"
-        fi
+    if [[ "$MODE" == 'upgrade' && -f "$PANEL_DIR/artisan" ]]; then
         if (( ! DOMAIN_SET )); then
-            DOMAIN="$(printf '%s' "$APP_URL" | sed -E 's#^[a-z]+://##; s#[/:].*$##')"
-            DOMAIN="${DOMAIN:-pnl.example.com}"
+            local existing_url
+            existing_url="$(existing_env_value APP_URL)"
+            if [[ -n "$existing_url" && "$existing_url" != 'null' ]]; then
+                if [[ -z "$APP_URL" ]]; then
+                    APP_URL="$existing_url"
+                fi
+                DOMAIN="$(printf '%s' "$APP_URL" | sed -E 's#^[a-z]+://##; s#[/:].*$##')"
+                DOMAIN="${DOMAIN:-pnl.example.com}"
+            fi
         fi
-    fi
-    if [[ "$MODE" == 'upgrade' && -f "$PANEL_DIR/artisan" && "$USE_GITHUB" -eq 0 ]]; then
-        USE_GITHUB=1
+        if [[ "$USE_GITHUB" -eq 0 ]]; then
+            USE_GITHUB=1
+        fi
     fi
     install_base_packages
     install_php
