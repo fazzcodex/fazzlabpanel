@@ -77,7 +77,127 @@ class StatusService
             $counts[$status] = ($counts[$status] ?? 0) + 1;
         }
 
+        $this->recordHistory();
+
         return $counts;
+    }
+
+    /**
+     * Rekam snapshot status hari ini ke riwayat untuk grafik uptime.
+     */
+    public function recordHistory(): void
+    {
+        try {
+            $today = now()->toDateString();
+
+            foreach ($this->checks() as $check) {
+                $row = DB::table('status_check_history')
+                    ->where('check_id', $check->id)
+                    ->where('day', $today)
+                    ->first();
+
+                $sampled = $row?->sampled ?? 0;
+                $degraded = $row?->degraded_samples ?? 0;
+                $down = $row?->down_samples ?? 0;
+
+                if ($check->status === 'degraded') {
+                    $degraded++;
+                } elseif ($check->status === 'down') {
+                    $down++;
+                }
+
+                if ($row !== null) {
+                    DB::table('status_check_history')
+                        ->where('id', $row->id)
+                        ->update([
+                            'sampled' => $sampled + 1,
+                            'degraded_samples' => $degraded,
+                            'down_samples' => $down,
+                            'updated_at' => now(),
+                        ]);
+                } else {
+                    DB::table('status_check_history')->insert([
+                        'check_id' => $check->id,
+                        'status' => $check->status,
+                        'day' => $today,
+                        'sampled' => 1,
+                        'degraded_samples' => $check->status === 'degraded' ? 1 : 0,
+                        'down_samples' => $check->status === 'down' ? 1 : 0,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+        } catch (Throwable) {
+            // Riwayat tidak boleh menggagalkan refresh status.
+        }
+    }
+
+    /**
+     * Rekap uptime 30 hari terakhir untuk grafik status page.
+     *
+     * Setiap hari dihitung dari riwayat snapshot: down_samples > 0 berarti
+     * hari itu bermasalah. Hari tanpa data dianggap operasional (default).
+     *
+     * @return array<int, array{day: string, label: string, status: string}>
+     */
+    public function uptimeHistory(int $days = 30): array
+    {
+        $history = [];
+
+        try {
+            $rows = DB::table('status_check_history')
+                ->where('day', '>=', now()->subDays($days)->toDateString())
+                ->get(['day', 'sampled', 'degraded_samples', 'down_samples']);
+
+            foreach ($rows as $row) {
+                $day = (string) $row->day;
+                $sampled = (int) $row->sampled;
+                $degraded = (int) $row->degraded_samples;
+                $down = (int) $row->down_samples;
+
+                if ($down > 0) {
+                    $status = 'down';
+                } elseif ($degraded > 0 && $sampled > 0 && $degraded >= max(1, (int) floor($sampled / 2))) {
+                    $status = 'degraded';
+                } else {
+                    $status = 'operational';
+                }
+
+                // Kalau ada lebih dari satu entri per hari, ambil yang terburuk.
+                if (!isset($history[$day]) || $this->severityRank($status) > $this->severityRank($history[$day]['status'])) {
+                    $history[$day] = [
+                        'day' => $day,
+                        'label' => substr($day, 8, 2),
+                        'status' => $status,
+                    ];
+                }
+            }
+        } catch (Throwable) {
+            $history = [];
+        }
+
+        // Lengkapi 30 hari terakhir (termasuk hari tanpa data = operasional).
+        $result = [];
+        for ($offset = $days - 1; $offset >= 0; $offset--) {
+            $day = now()->subDays($offset)->toDateString();
+            $result[] = $history[$day] ?? [
+                'day' => $day,
+                'label' => substr($day, 8, 2),
+                'status' => 'operational',
+            ];
+        }
+
+        return $result;
+    }
+
+    private function severityRank(string $status): int
+    {
+        return match ($status) {
+            'down' => 3,
+            'degraded' => 2,
+            default => 1,
+        };
     }
 
     private function probe(StatusCheck $check): array

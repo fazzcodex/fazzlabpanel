@@ -303,6 +303,40 @@
         }
         .terminal b { color: var(--orange-soft); }
 
+        .stats-band {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            border-top: 3px solid #33241a;
+            padding: 28px 0;
+        }
+        .stats-band .stat {
+            border: 3px solid #3f2f24;
+            background: var(--surface);
+            box-shadow: 4px 4px 0 var(--black);
+            padding: 18px 12px;
+            text-align: center;
+        }
+        .stats-band .stat strong {
+            display: block;
+            color: var(--orange-soft);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .stats-band .stat span {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        @media (max-width: 760px) {
+            .stats-band { grid-template-columns: repeat(2, 1fr); }
+        }
+
         .section { padding: 56px 0; border-top: 3px solid #33241a; }
         .section-head { margin-bottom: 32px; }
         .section-head h2 {
@@ -327,6 +361,7 @@
             gap: 20px;
         }
         .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
 
         .card {
             border: 3px solid #3f2f24;
@@ -454,6 +489,7 @@
             .hero { grid-template-columns: 1fr; padding-top: 56px; }
             .hero-card { max-width: 520px; }
             .grid-3 { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 760px) {
@@ -540,6 +576,13 @@
             </ul>
             <div class="terminal">&gt; fazz info<br><b>FazzLab ready.</b><br>node: online<br>tunnel: connected<br>backup: scheduled</div>
         </aside>
+    </section>
+
+    <section class="stats-band wrap" aria-label="Statistik FazzLab">
+        <div class="stat"><strong>15+</strong><span>Member terdaftar</span></div>
+        <div class="stat"><strong>4+</strong><span>Server aktif berjalan</span></div>
+        <div class="stat"><strong>6+</strong><span>Pesanan diproses</span></div>
+        <div class="stat"><strong>30 detik</strong><span>Provisioning rata-rata</span></div>
     </section>
 
     <section class="section wrap" id="fitur">
@@ -672,6 +715,60 @@
             <article class="card step"><h3>Pilih paket</h3><p>Buka halaman pricing, pilih paket Game atau Debian Container yang cocok, lalu lanjut ke checkout.</p></article>
             <article class="card step"><h3>Bayar QRIS</h3><p>Scan QRIS, pembayaran diverifikasi otomatis. Bisa juga kirim bukti manual.</p></article>
             <article class="card step"><h3>Server aktif</h3><p>Provision berjalan sendiri. Cek alamat server dan mulai deploy aplikasi kamu.</p></article>
+        </div>
+    </section>
+
+    <section class="section wrap" id="testimoni">
+        <div class="section-head">
+            <h2>Apa kata mereka?</h2>
+            <p>Pengguna FazzLab yang sudah merintis proyek mereka di sini.</p>
+        </div>
+        <div class="grid grid-3">
+            <article class="card">
+                <p style="color:#e7e5e4;">"Deploy bot Discord cuma 5 menit. Panelnya gampang dipakai, console langsung jalan tanpa ribet."</p>
+                <p class="cat-note" style="margin-top:12px;">&mdash; Pengguna Discord Bot</p>
+            </article>
+            <article class="card">
+                <p style="color:#e7e5e4;">"Subdomain otomatis bikin server web saya langsung bisa diakses tanpa ribet DNS. Fiturnya bener-bener kepake."</p>
+                <p class="cat-note" style="margin-top:12px;">&mdash; Pengguna Web Server</p>
+            </article>
+            <article class="card">
+                <p style="color:#e7e5e4;">"Harganya masuk akal buat pelajar. Bayar QRIS, server langsung aktif. Rekomendasi buat yang mau coba hosting."</p>
+                <p class="cat-note" style="margin-top:12px;">&mdash; Pengguna Paket Starter</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section wrap" id="faq">
+        <div class="section-head">
+            <h2>Pertanyaan yang sering diajukan</h2>
+            <p>Jawaban cepat untuk pertanyaan umum tentang layanan FazzLab.</p>
+        </div>
+        <div class="grid grid-2">
+            <article class="card">
+                <h3 style="font-size:15px;">Berapa lama server aktif setelah bayar?</h3>
+                <p>Provisioning berjalan otomatis. Rata-rata server siap dalam 1&ndash;2 menit setelah pembayaran terverifikasi.</p>
+            </article>
+            <article class="card">
+                <h3 style="font-size:15px;">Metode pembayaran apa saja?</h3>
+                <p>QRIS dan transfer manual. Invoice otomatis dikirim setelah pesanan dibuat.</p>
+            </article>
+            <article class="card">
+                <h3 style="font-size:15px;">Bisa upgrade paket di tengah periode?</h3>
+                <p>Bisa. Upgrade resource tersedia dari halaman pesanan, dan perbedaan harga dihitung prorata.</p>
+            </article>
+            <article class="card">
+                <h3 style="font-size:15px;">Apa yang terjadi kalau masa aktif habis?</h3>
+                <p>Server ditangguhkan setelah masa tenggang. Backup dikunci agar bisa dipulihkan saat perpanjang.</p>
+            </article>
+            <article class="card">
+                <h3 style="font-size:15px;">Apakah ada trial gratis?</h3>
+                <p>Ada. Trial 24 jam sekali per akun, tanpa pembayaran. Coba dulu sebelum beli.</p>
+            </article>
+            <article class="card">
+                <h3 style="font-size:15px;">Apakah Debian Container punya akses root penuh?</h3>
+                <p>Debian Container adalah container, bukan VPS KVM, dan tidak menyediakan akses root penuh. Untuk kontrol penuh, gunakan server game dengan root container.</p>
+            </article>
         </div>
     </section>
 

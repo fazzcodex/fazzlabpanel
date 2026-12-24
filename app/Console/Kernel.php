@@ -12,6 +12,7 @@ use Pterodactyl\Services\Telemetry\TelemetryCollectionService;
 use Pterodactyl\Console\Commands\Schedule\ProcessRunnableCommand;
 use Pterodactyl\Console\Commands\DrawGiveaways;
 use Pterodactyl\Console\Commands\ProcessStoreAutoRenewals;
+use Pterodactyl\Console\Commands\SendStoreExpiryReminders;
 use Pterodactyl\Console\Commands\SuspendExpiredStoreServers;
 use Pterodactyl\Console\Commands\Maintenance\PruneOrphanedBackupsCommand;
 use Pterodactyl\Console\Commands\Maintenance\CleanServiceBackupFilesCommand;
@@ -40,6 +41,7 @@ class Kernel extends ConsoleKernel
         $schedule->command(DrawGiveaways::class)->everyMinute()->withoutOverlapping();
         $schedule->command(SuspendExpiredStoreServers::class)->everyFiveMinutes()->withoutOverlapping();
         $schedule->command(ProcessStoreAutoRenewals::class)->hourly()->withoutOverlapping();
+        $schedule->command(SendStoreExpiryReminders::class)->hourly()->withoutOverlapping();
         $schedule->command('fazz:autoheal')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('fazz:backups')->hourly()->withoutOverlapping();
         $schedule->command('fazz:backup-telegram')->hourly()->withoutOverlapping();

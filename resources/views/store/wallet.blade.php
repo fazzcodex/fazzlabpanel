@@ -17,6 +17,31 @@
                 <p class="mt-2 text-xs text-stone-500">Saldo bisa dipakai untuk membayar pesanan baru di halaman checkout.</p>
             </div>
 
+            @if (is_array($rewards ?? null))
+                <div class="fs-card p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-semibold text-brand-300">Poin reward</h2>
+                            <p class="mt-1 text-xs text-stone-400">1 poin untuk setiap Rp1.000 yang dibelanjakan di FazzLab.</p>
+                        </div>
+                        <p class="text-3xl font-extrabold text-brand-300">{{ number_format((int) ($rewards['points'] ?? 0)) }} <span class="text-sm font-bold text-stone-400">poin</span></p>
+                    </div>
+
+                    @if (!empty($rewards['achievements']))
+                        <p class="mt-5 text-sm font-semibold text-stone-300">Achievement terbuka</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @foreach ($rewards['achievements'] as $achievement)
+                                <span class="rounded-lg border border-brand-500/30 bg-brand-500/10 px-3 py-1.5 text-xs font-semibold text-brand-200" title="{{ $achievement['unlocked_at'] ?? '' }}">
+                                    ★ {{ $achievement['title'] }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-5 text-sm text-stone-400">Belum ada achievement. Buat server pertama Anda untuk membukanya!</p>
+                    @endif
+                </div>
+            @endif
+
             <div class="fs-card p-6">
                 <h2 class="text-lg font-semibold text-brand-300">Top up saldo</h2>
                 <form method="POST" action="{{ route('store.wallet.topup') }}" class="mt-4">

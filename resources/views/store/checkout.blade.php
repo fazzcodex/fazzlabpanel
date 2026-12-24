@@ -7,6 +7,10 @@
         <a href="/pricing" class="text-sm text-brand-300 hover:text-brand-400">← Kembali ke harga</a>
         <h1 class="mt-2 text-2xl font-bold">Checkout {{ $plan->name }}</h1>
         <p class="mt-1 text-sm text-stone-400">Isi detail server, lalu lanjutkan ke pembayaran.</p>
+        <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-brand-500/30 bg-brand-500/10 px-3 py-1.5 text-xs font-semibold text-brand-200">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Server aktif otomatis dalam ±30 detik setelah pembayaran terverifikasi
+        </p>
     </div>
 
     @if ($existingOrder)
@@ -18,7 +22,7 @@
 
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="fs-card p-6 lg:col-span-2">
-            <form method="POST" action="{{ route('store.checkout.store', $plan) }}">
+            <form id="fs-checkout-form" method="POST" action="{{ route('store.checkout.store', $plan) }}">
                 @csrf
 
                 <div class="mb-5">
@@ -75,7 +79,7 @@
         </div>
 
         <div class="space-y-6">
-            <div class="fs-card p-6">
+            <div class="fs-card sticky top-4 p-6">
                 <h2 class="text-lg font-semibold text-brand-300">Ringkasan pesanan</h2>
                 <dl class="mt-4 space-y-3 text-sm">
                     <div class="flex justify-between gap-4">
@@ -109,6 +113,7 @@
                         <dd class="text-lg font-extrabold text-brand-300">Rp{{ number_format($total, 0, ',', '.') }}</dd>
                     </div>
                 </dl>
+                <button type="submit" form="fs-checkout-form" class="fs-button mt-5 hidden w-full sm:block">Lanjut ke Pembayaran</button>
             </div>
 
             <div class="fs-card p-6 text-sm text-stone-300">

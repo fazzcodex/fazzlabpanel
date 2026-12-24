@@ -77,7 +77,7 @@ class MarketplaceController extends Controller
     /**
      * Form pemasangan untuk satu egg.
      */
-    public function create(Egg $egg): View
+    public function create(Request $request, Egg $egg): View
     {
         abort_unless($this->isAvailable($egg), 404);
 
@@ -88,12 +88,34 @@ class MarketplaceController extends Controller
 
         $defaultSpec = $this->defaultSpec();
 
+        // Template deploy cepat: prefill spesifikasi dari query string
+        // (mis. /marketplace/15/create?template=discord-bot&cpu=100&memory=1024&disk=4096).
+        $template = (string) $request->query('template', '');
+        if ($template !== '' && $request->hasAny(['cpu', 'memory', 'disk'])) {
+            $limits = (array) config('server_pricing.limits', []);
+            $clamp = static function (string $key, int $fallback): int {
+                $value = (int) request()->query($key, $fallback);
+                $range = (array) ($limits[$key] ?? []);
+
+                return max((int) ($range['min'] ?? 0), min((int) ($range['max'] ?? $value), $value));
+            };
+
+            $defaultSpec = [
+                'cpu' => $clamp('cpu', $defaultSpec['cpu']),
+                'memory' => $clamp('memory', $defaultSpec['memory']),
+                'disk' => $clamp('disk', $defaultSpec['disk']),
+                'swap' => 0,
+                'io' => 500,
+            ];
+        }
+
         return view('marketplace.create', [
             'egg' => $egg,
             'variables' => $variables,
             'image' => $this->resolveImage($egg),
             'quote' => $this->pricing->quote($egg, $defaultSpec),
             'defaultSpec' => $defaultSpec,
+            'template' => $template,
             'pricingConfig' => $this->pricing->clientConfig([$egg]),
             'walletBalance' => $this->walletBalance(),
             'walletEnabled' => $this->walletEnabled(),

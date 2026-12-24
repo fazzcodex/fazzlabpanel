@@ -23,6 +23,7 @@ use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\Services\Fazz\ServerMigrationService;
 use Pterodactyl\Services\Store\PaymentGatewayService;
 use Pterodactyl\Services\Store\StoreAddonService;
+use Pterodactyl\Services\Store\StoreRewardService;
 use Pterodactyl\Services\Store\StoreTrialService;
 use Pterodactyl\Services\Store\StoreWalletService;
 use Pterodactyl\Services\Store\StoreReferralService;
@@ -48,6 +49,13 @@ class StoreController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
+
+        // Statistik social proof untuk halaman harga (publik, tanpa data sensitif).
+        $stats = [
+            'users' => (int) DB::table('users')->count(),
+            'servers' => (int) DB::table('servers')->whereNull('status')->count(),
+            'orders' => (int) DB::table('store_orders')->count(),
+        ];
 
         // Kategori paket untuk halaman harga: GAME & APPLICATION SERVER (egg
         // non-VPS) dan DEBIAN CONTAINER (egg VPS/nest FazzLab VPS). Paket custom
@@ -91,6 +99,7 @@ class StoreController extends Controller
                 'title' => 'GAME & APPLICATION SERVER',
                 'subtitle' => 'Hosting server berkinerja stabil dengan kontrol penuh melalui Pterodactyl Panel. Kelola aplikasi, bot, maupun game server dengan mudah melalui dashboard modern.',
                 'note' => 'Affordable Hosting for Everyone.',
+                'featured_slug' => 'game-standard',
                 'plan_ids' => null,
             ],
             [
@@ -98,14 +107,36 @@ class StoreController extends Controller
                 'title' => 'DEBIAN CONTAINER',
                 'subtitle' => 'Linux container berbasis Debian untuk menjalankan berbagai aplikasi dan kebutuhan development dengan harga terjangkau.',
                 'note' => 'Catatan: Bukan VPS KVM dan tidak menyediakan akses root penuh.',
+                'featured_slug' => 'debian-pro',
                 'plan_ids' => null,
             ],
+        ];
+
+        // Copy "apa yang bisa dibuat" per tier agar user mudah memilih.
+        $useCases = [
+            'game-starter' => 'Bot Discord/WhatsApp sederhana, webhook, script ringan, tugas sekolah.',
+            'game-basic' => 'Bot multi-fitur, REST API kecil, situs statis, proyek kelas.',
+            'game-standard' => 'Bot besar, REST API production, web app, server game kecil.',
+            'game-advanced' => 'Aplikasi production, game server ramai, database kecil.',
+            'game-premium' => 'Beban kerja tinggi, multi-service, proyek komunitas.',
+            'game-ultimate' => 'Server game besar, API traffic tinggi, produksi serius.',
+            'game-enterprise' => 'Infrastruktur penuh, multi-tenant, beban produksi maksimal.',
+            'debian-micro' => 'Bot WhatsApp/Discord ringan, script cron, uji coba.',
+            'debian-starter' => 'Bot multi-fitur, REST API kecil, development pribadi.',
+            'debian-basic' => 'Web app Node.js/Python, API production kecil.',
+            'debian-standard' => 'Development serius, database, beberapa layanan sekaligus.',
+            'debian-pro' => 'Aplikasi production, beban menengah, workflow tim.',
         ];
 
         $grouped = ['game' => [], 'debian' => []];
         foreach ($plans as $plan) {
             if ($isCustomPlan($plan)) {
                 continue;
+            }
+            $features = is_array($plan->features) ? $plan->features : [];
+            if (!isset($features['use_case']) && isset($useCases[$plan->slug])) {
+                $features['use_case'] = $useCases[$plan->slug];
+                $plan->features = $features;
             }
             $grouped[$isVpsEgg($plan) ? 'debian' : 'game'][] = $plan;
         }
@@ -129,6 +160,7 @@ class StoreController extends Controller
             'trialEnabled' => $this->trialEnabled(),
             'trialAvailable' => $this->trialAvailable(),
             'recommendation' => $recommendation,
+            'stats' => $stats,
         ]);
     }
 
@@ -992,10 +1024,23 @@ class StoreController extends Controller
             }
         }
 
+        // Poin reward dan achievement pengguna (tidak wajib, aman bila gagal).
+        $rewards = null;
+        try {
+            $rewardService = $this->service(StoreRewardService::class);
+            $user = Auth::user();
+            if ($rewardService !== null && $user !== null) {
+                $rewards = $rewardService->stats($user);
+            }
+        } catch (Throwable $exception) {
+            $rewards = null;
+        }
+
         return view('store.wallet', [
             'balance' => (float) $walletService->balance($userId),
             'transactions' => $walletService->transactions($userId),
             'referral' => $referral,
+            'rewards' => $rewards,
             'walletEnabled' => true,
             'referralEnabled' => $referral !== null,
             'settings' => $this->storeSettings(),

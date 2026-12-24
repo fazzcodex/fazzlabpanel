@@ -46,6 +46,24 @@
         </div>
 
         <section class="st-card mt-10 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-sm font-bold text-brand-300">Uptime 30 hari terakhir</h2>
+                <span class="text-xs text-stone-500">Per hari: hijau = normal, kuning = terganggu, merah = mati</span>
+            </div>
+            <div class="mt-5 flex items-end gap-[3px]" aria-label="Riwayat uptime 30 hari">
+                @foreach ($uptimeHistory as $day)
+                    <div class="group relative flex-1" title="{{ $day['day'] }}: {{ $day['status'] === 'operational' ? 'Normal' : ($day['status'] === 'degraded' ? 'Terganggu' : 'Mati') }}">
+                        <div class="h-10 w-full" style="background: {{ $day['status'] === 'operational' ? '#22c55e' : ($day['status'] === 'degraded' ? '#fbbf24' : '#f87171') }}"></div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="mt-2 flex justify-between text-[10px] text-stone-600">
+                <span>{{ $uptimeHistory[0]['day'] ?? '' }}</span>
+                <span>Hari ini</span>
+            </div>
+        </section>
+
+        <section class="st-card mt-10 p-6">
             <h2 class="text-sm font-bold text-brand-300">Komponen</h2>
             <ul class="mt-5 divide-y divide-brand-500/20">
                 @foreach ($checks as $check)

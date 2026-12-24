@@ -27,6 +27,7 @@ use Pterodactyl\Models\Objects\DeploymentObject;
 use Pterodactyl\Services\Servers\ServerCreationService;
 use Pterodactyl\Services\Servers\SuspensionService;
 use Pterodactyl\Services\Store\StoreAddonService;
+use Pterodactyl\Services\Store\StoreRewardService;
 use Pterodactyl\Services\Store\StoreWalletService;
 use Pterodactyl\Services\Store\TelegramNotificationService;
 use Pterodactyl\Services\Fazz\FazzConsoleService;
@@ -265,6 +266,9 @@ class ProvisionStoreOrder implements ShouldQueue
                 $this->notify('serverActive', $order, $server ?? null);
             }
 
+            // Poin reward dan achievement dibuka setelah server berhasil dibuat.
+            $this->awardRewards($order);
+
             // Pindah VPS: server baru sudah ada, sekarang pindahkan data lama.
             if ($migration instanceof ServerMigration) {
                 $migration->forceFill([
@@ -413,6 +417,37 @@ class ProvisionStoreOrder implements ShouldQueue
             }
         } catch (Throwable) {
             // Notifikasi tidak boleh menggagalkan provisioning.
+        }
+    }
+
+    /**
+     * Berikan poin reward dan periksa achievement untuk pesanan ini.
+     *
+     * Kegagalan tidak boleh menggagalkan provisioning.
+     */
+    private function awardRewards(StoreOrder $order): void
+    {
+        if (!class_exists(StoreRewardService::class)) {
+            return;
+        }
+
+        try {
+            $rewards = app(StoreRewardService::class);
+            $points = $rewards->awardForOrder($order);
+
+            if ($points > 0) {
+                Log::info('Poin reward diberikan.', [
+                    'order_id' => $order->id,
+                    'points' => $points,
+                ]);
+            }
+
+            $user = User::query()->find($order->user_id);
+            if ($user instanceof User) {
+                $rewards->checkAchievements($user);
+            }
+        } catch (Throwable) {
+            // Reward tidak boleh menggagalkan provisioning.
         }
     }
 

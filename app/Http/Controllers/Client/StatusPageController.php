@@ -28,6 +28,7 @@ class StatusPageController extends Controller
                 fn ($incident) => [$incident->id => $this->status->updates($incident)]
             ),
             'overall' => $this->status->overall(),
+            'uptimeHistory' => $this->status->uptimeHistory(30),
         ]);
     }
 

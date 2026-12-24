@@ -80,6 +80,14 @@
         <form method="POST" action="{{ route('marketplace.store', $egg) }}" class="grid gap-6 lg:grid-cols-3">
             {!! csrf_field() !!}
 
+            @if (!empty($template))
+                <input type="hidden" name="template" value="{{ $template }}">
+                <div class="rq-alert-success mb-5 text-xs">
+                    <span class="font-semibold text-orange-300">Template aktif:</span>
+                    {{ str_replace('-', ' ', $template) }} — spesifikasi sudah diisi otomatis.
+                </div>
+            @endif
+
             <div class="rq-card p-6 lg:col-span-2">
                 <div class="mb-5">
                     <label for="name" class="rq-label">Nama Server</label>
