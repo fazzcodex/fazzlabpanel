@@ -49,6 +49,70 @@ class StoreController extends Controller
             ->orderBy('id')
             ->get();
 
+        // Kategori paket untuk halaman harga: GAME & APPLICATION SERVER (egg
+        // non-VPS) dan DEBIAN CONTAINER (egg VPS/nest FazzLab VPS). Paket custom
+        // toko (slug custom-*) tidak ditampilkan di halaman harga publik.
+        $vpsNestIds = array_map('intval', explode(',', (string) env('SERVER_PRICE_VPS_NEST_IDS', '8')));
+        $vpsNestKeywords = config('server_pricing.vps_nest_keywords', []);
+        $vpsEggKeywords = config('server_pricing.vps_egg_keywords', []);
+
+        $isVpsEgg = static function (?StorePlan $plan) use ($vpsNestIds, $vpsNestKeywords, $vpsEggKeywords): bool {
+            if ($plan === null) {
+                return false;
+            }
+            if (str_starts_with((string) $plan->slug, 'custom-')) {
+                return true;
+            }
+            if ($plan->egg_id === null) {
+                return false;
+            }
+            $egg = Egg::query()->select(['id', 'name', 'nest_id'])->find($plan->egg_id);
+            if ($egg === null) {
+                return false;
+            }
+            if (in_array((int) $egg->nest_id, $vpsNestIds, true)) {
+                return true;
+            }
+            $name = mb_strtolower((string) $egg->name);
+            foreach (array_merge($vpsNestKeywords, $vpsEggKeywords) as $keyword) {
+                if ($keyword !== '' && str_contains($name, mb_strtolower((string) $keyword))) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        $isCustomPlan = static fn (?StorePlan $plan): bool => $plan !== null && str_starts_with((string) $plan->slug, 'custom-');
+
+        $catalog = [
+            [
+                'key' => 'game',
+                'title' => 'GAME & APPLICATION SERVER',
+                'subtitle' => 'Hosting server berkinerja stabil dengan kontrol penuh melalui Pterodactyl Panel. Kelola aplikasi, bot, maupun game server dengan mudah melalui dashboard modern.',
+                'note' => 'Affordable Hosting for Everyone.',
+                'plan_ids' => null,
+            ],
+            [
+                'key' => 'debian',
+                'title' => 'DEBIAN CONTAINER',
+                'subtitle' => 'Linux container berbasis Debian untuk menjalankan berbagai aplikasi dan kebutuhan development dengan harga terjangkau.',
+                'note' => 'Catatan: Bukan VPS KVM dan tidak menyediakan akses root penuh.',
+                'plan_ids' => null,
+            ],
+        ];
+
+        $grouped = ['game' => [], 'debian' => []];
+        foreach ($plans as $plan) {
+            if ($isCustomPlan($plan)) {
+                continue;
+            }
+            $grouped[$isVpsEgg($plan) ? 'debian' : 'game'][] = $plan;
+        }
+        foreach ($catalog as $i => $section) {
+            $catalog[$i]['plans'] = $grouped[$section['key']];
+        }
+
         $recommendation = null;
         if (Auth::check()) {
             try {
@@ -60,6 +124,7 @@ class StoreController extends Controller
 
         return view('store.pricing', [
             'plans' => $plans,
+            'catalog' => $catalog,
             'settings' => $this->storeSettings(),
             'trialEnabled' => $this->trialEnabled(),
             'trialAvailable' => $this->trialAvailable(),

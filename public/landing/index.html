@@ -3,26 +3,28 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FazzLab — Sewa Server &amp; VPS</title>
-    <meta name="description" content="FazzLab: sewa server dan VPS dengan provision instan, QRIS, subdomain otomatis, backup Telegram, dan autoheal.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f97316'/%3E%3Cpath d='M18 14h28v10H30v8h14v10H30v18H18z' fill='%230a0a0a'/%3E%3C/svg%3E">
+    <title>FazzLab — Sewa Server Game &amp; Debian Container Mulai Rp3.000</title>
+    <meta name="description" content="FazzLab: hosting server game &amp; aplikasi dan Debian container dengan provision instan, QRIS, subdomain otomatis, backup terjadwal, dan panel modern.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2317100c'/%3E%3Cpath d='M18 14h28v10H30v8h14v10H30v18H18z' fill='%23f97316'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap">
     <style>
         :root {
-            --bg: #0a0a0a;
-            --surface: #141414;
-            --surface-2: #1c1c1c;
-            --ink: #fafaf9;
+            --bg: #17100c;
+            --surface: #241a14;
+            --surface-2: #33251b;
+            --ink: #f5f5f4;
             --muted: #a8a29e;
             --orange: #f97316;
+            --orange-soft: #fb923c;
+            --orange-light: #fdba74;
             --orange-dark: #ea580c;
-            --line: #f97316;
-            --black: #000000;
+            --line: rgba(249, 115, 22, 0.45);
+            --black: #0a0503;
         }
 
         * { box-sizing: border-box; }
-
-        html { scroll-behavior: auto; }
 
         body {
             margin: 0;
@@ -53,7 +55,7 @@
         }
 
         .site-header {
-            border-bottom: 2px solid var(--line);
+            border-bottom: 3px solid var(--orange-dark);
             background: var(--bg);
             position: relative;
         }
@@ -71,7 +73,7 @@
             display: none;
             width: 44px;
             height: 40px;
-            border: 2px solid var(--line);
+            border: 3px solid var(--orange-dark);
             background: var(--surface);
             box-shadow: 3px 3px 0 var(--black);
             align-items: center;
@@ -84,7 +86,7 @@
             display: block;
             width: 20px;
             height: 2px;
-            background: var(--orange);
+            background: var(--orange-soft);
         }
         .nav-toggle:focus-visible ~ .nav .hamburger {
             outline: 2px solid var(--orange);
@@ -98,7 +100,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(10, 5, 3, 0.78);
             z-index: 50;
             cursor: pointer;
         }
@@ -111,7 +113,7 @@
             bottom: 0;
             width: min(320px, 86vw);
             background: var(--surface);
-            border-left: 2px solid var(--line);
+            border-left: 3px solid var(--orange-dark);
             box-shadow: -8px 0 0 var(--black);
             padding: 76px 24px 24px;
             flex-direction: column;
@@ -123,17 +125,17 @@
             right: 18px;
             width: 34px;
             height: 34px;
-            border: 2px solid var(--line);
+            border: 2px solid var(--orange-dark);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--orange);
+            color: var(--orange-soft);
             font-size: 22px;
             line-height: 1;
             cursor: pointer;
         }
         .drawer-title {
-            color: var(--orange);
+            color: var(--orange-soft);
             font-size: 12px;
             font-weight: 800;
             letter-spacing: 0.14em;
@@ -141,13 +143,13 @@
             text-transform: uppercase;
         }
         .nav-drawer a:not(.btn) {
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid #3f2f24;
             color: var(--muted);
             font-size: 15px;
             font-weight: 700;
             padding: 12px 0;
         }
-        .nav-drawer a:not(.btn):hover { color: var(--orange); }
+        .nav-drawer a:not(.btn):hover { color: var(--orange-soft); }
         .nav-drawer .btn { margin-top: 14px; }
 
         .nav {
@@ -165,7 +167,7 @@
             letter-spacing: -0.04em;
             color: var(--ink);
         }
-        .brand span { color: var(--orange); }
+        .brand span { color: var(--orange-soft); }
 
         .nav-links {
             display: flex;
@@ -178,13 +180,13 @@
             font-size: 14px;
             font-weight: 600;
         }
-        .nav-links a:hover { color: var(--orange); }
+        .nav-links a:hover { color: var(--orange-soft); }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid var(--black);
+            border: 3px solid var(--black);
             background: var(--orange);
             color: var(--black);
             font-weight: 800;
@@ -194,15 +196,15 @@
             text-transform: uppercase;
             letter-spacing: 0.02em;
         }
-        .btn:hover { background: var(--orange-dark); }
+        .btn:hover { background: var(--orange-dark); color: var(--ink); }
         .btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--black); }
         .btn-small { padding: 9px 14px; font-size: 12px; box-shadow: 3px 3px 0 var(--black); }
         .btn-ghost {
             background: var(--surface);
-            color: var(--ink);
-            border-color: var(--line);
+            color: var(--orange-light);
+            border-color: var(--orange-dark);
         }
-        .btn-ghost:hover { background: var(--surface-2); }
+        .btn-ghost:hover { background: var(--surface-2); color: var(--ink); }
 
         .hero {
             display: grid;
@@ -213,7 +215,7 @@
         }
 
         .kicker {
-            color: var(--orange);
+            color: var(--orange-soft);
             font-size: 12px;
             font-weight: 800;
             letter-spacing: 0.14em;
@@ -227,7 +229,7 @@
             letter-spacing: -0.05em;
             margin: 0 0 20px;
         }
-        h1 span { color: var(--orange); }
+        h1 span { color: var(--orange-soft); }
 
         .lead {
             color: var(--muted);
@@ -249,7 +251,7 @@
             gap: 10px;
         }
         .chip {
-            border: 2px solid #3a3a3a;
+            border: 2px solid #4a3628;
             color: var(--muted);
             font-size: 12px;
             font-weight: 700;
@@ -258,7 +260,7 @@
         }
 
         .hero-card {
-            border: 2px solid var(--line);
+            border: 3px solid var(--orange-dark);
             background: var(--surface);
             box-shadow: 8px 8px 0 var(--black);
             padding: 0;
@@ -268,14 +270,14 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            border-bottom: 2px solid var(--line);
+            border-bottom: 3px solid var(--orange-dark);
             padding: 14px 18px;
             font-size: 12px;
             font-weight: 800;
             letter-spacing: 0.08em;
             text-transform: uppercase;
         }
-        .hero-card-head a { color: var(--orange); }
+        .hero-card-head a { color: var(--orange-soft); }
         .hero-card ul {
             list-style: none;
             margin: 0;
@@ -285,23 +287,23 @@
             display: flex;
             justify-content: space-between;
             gap: 16px;
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid #3f2f24;
             padding: 8px 0;
             font-size: 14px;
         }
         .hero-card li:last-child { border-bottom: 0; }
-        .hero-card li span:last-child { color: var(--orange); font-weight: 700; }
+        .hero-card li span:last-child { color: var(--orange-soft); font-weight: 700; }
         .terminal {
-            border-top: 2px solid var(--line);
-            background: #080808;
+            border-top: 3px solid var(--orange-dark);
+            background: #120b07;
             color: #d6d3d1;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: 12px;
             padding: 16px 18px;
         }
-        .terminal b { color: var(--orange); }
+        .terminal b { color: var(--orange-soft); }
 
-        .section { padding: 56px 0; border-top: 2px solid #262626; }
+        .section { padding: 56px 0; border-top: 3px solid #33241a; }
         .section-head { margin-bottom: 32px; }
         .section-head h2 {
             font-size: clamp(26px, 3.4vw, 38px);
@@ -310,6 +312,15 @@
             margin: 0 0 10px;
         }
         .section-head p { color: var(--muted); margin: 0; max-width: 680px; }
+        .section-head .cat-note {
+            display: inline-block;
+            margin-top: 10px;
+            border: 2px solid var(--line);
+            color: var(--orange-light);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+        }
 
         .grid {
             display: grid;
@@ -318,7 +329,7 @@
         .grid-3 { grid-template-columns: repeat(3, 1fr); }
 
         .card {
-            border: 2px solid #333;
+            border: 3px solid #3f2f24;
             background: var(--surface);
             padding: 24px;
             box-shadow: 6px 6px 0 var(--black);
@@ -326,22 +337,34 @@
         .card h3 { margin: 0 0 8px; font-size: 18px; }
         .card p { color: var(--muted); margin: 0; font-size: 14px; }
         .card .num {
-            color: var(--orange);
+            color: var(--orange-soft);
             font-weight: 800;
             font-size: 13px;
             letter-spacing: 0.08em;
             display: block;
             margin-bottom: 12px;
         }
+        .card .list {
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 0;
+        }
+        .card .list li {
+            border-bottom: 1px solid #3f2f24;
+            padding: 7px 0;
+            font-size: 13px;
+            color: #d6d3d1;
+        }
+        .card .list li::before { content: '■ '; color: var(--orange-soft); }
 
         .price {
             border-color: var(--line);
             display: flex;
             flex-direction: column;
         }
-        .price.featured { background: var(--surface-2); border-width: 3px; }
+        .price.featured { background: var(--surface-2); border-width: 4px; }
         .price .label {
-            color: var(--orange);
+            color: var(--orange-soft);
             font-size: 12px;
             font-weight: 800;
             letter-spacing: 0.1em;
@@ -349,25 +372,31 @@
         }
         .price h3 { font-size: 22px; margin: 8px 0 4px; }
         .price .amount {
-            font-size: 36px;
+            font-size: 32px;
             font-weight: 800;
             letter-spacing: -0.04em;
             margin: 12px 0 0;
         }
         .price .amount small { font-size: 14px; color: var(--muted); font-weight: 600; }
+        .price .spec {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            margin: 4px 0 0;
+        }
         .price ul {
             list-style: none;
             padding: 0;
-            margin: 20px 0 24px;
+            margin: 16px 0 24px;
             flex: 1;
         }
         .price li {
-            border-bottom: 1px solid #333;
-            padding: 8px 0;
-            font-size: 14px;
+            border-bottom: 1px solid #3f2f24;
+            padding: 7px 0;
+            font-size: 13px;
             color: #d6d3d1;
         }
-        .price li::before { content: '■ '; color: var(--orange); }
+        .price li::before { content: '■ '; color: var(--orange-soft); }
         .price .btn { width: 100%; }
 
         .steps { counter-reset: step; }
@@ -380,8 +409,8 @@
             top: 0;
             width: 30px;
             height: 30px;
-            border: 2px solid var(--line);
-            color: var(--orange);
+            border: 3px solid var(--orange-dark);
+            color: var(--orange-soft);
             font-weight: 800;
             font-size: 12px;
             display: flex;
@@ -390,7 +419,7 @@
         }
 
         .cta-band {
-            border: 3px solid var(--line);
+            border: 3px solid var(--orange-dark);
             background: var(--surface);
             box-shadow: 8px 8px 0 var(--black);
             padding: 36px;
@@ -405,8 +434,8 @@
         .cta-band p { margin: 0; color: var(--muted); }
 
         .site-footer {
-            border-top: 2px solid var(--line);
-            background: #080808;
+            border-top: 3px solid var(--orange-dark);
+            background: #120b07;
             padding: 28px 0;
         }
         .footer-inner {
@@ -418,7 +447,7 @@
             color: var(--muted);
             font-size: 13px;
         }
-        .footer-inner a { color: var(--orange); font-weight: 700; }
+        .footer-inner a { color: var(--orange-soft); font-weight: 700; }
         .footer-inner a:hover { color: var(--ink); }
 
         @media (max-width: 900px) {
@@ -482,9 +511,9 @@
 <main id="main">
     <section class="hero wrap">
         <div>
-            <p class="kicker">Panel Server &middot; Sewa VPS &middot; Provision Instan</p>
-            <h1>Server untuk belajar, <span>bereksperimen</span>, dan produksi.</h1>
-            <p class="lead">Sewa server dan VPS dengan panel yang sederhana. Bayar pakai QRIS, server langsung aktif, subdomain otomatis, backup berjalan sendiri.</p>
+            <p class="kicker">Game &amp; Application Server &middot; Debian Container &middot; Provision Instan</p>
+            <h1>Server stabil untuk <span>aplikasi, bot, dan game</span> kamu.</h1>
+            <p class="lead">Hosting server berkinerja stabil dengan kontrol penuh melalui Pterodactyl Panel. Pilih paket Game &amp; Application Server atau Debian Container — bayar QRIS, server langsung aktif, subdomain otomatis, tanpa ribet.</p>
             <div class="actions">
                 <a class="btn" href="#harga">Lihat Paket</a>
                 <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud">Masuk Panel</a>
@@ -492,8 +521,8 @@
             <div class="chips">
                 <span class="chip">QRIS</span>
                 <span class="chip">Subdomain Otomatis</span>
-                <span class="chip">Backup Telegram</span>
-                <span class="chip">Autoheal</span>
+                <span class="chip">Backup Terjadwal</span>
+                <span class="chip">Console Management</span>
             </div>
         </div>
 
@@ -519,58 +548,119 @@
             <p>Fokus pada aplikasi kamu. Urusan server, domain, pembayaran, dan backup kami yang jaga.</p>
         </div>
         <div class="grid grid-3">
-            <article class="card"><span class="num">01</span><h3>Provision Instan</h3><p>Pilih paket, bayar, lalu server langsung siap dipakai. Tidak perlu tunggu manual.</p></article>
-            <article class="card"><span class="num">02</span><h3>QRIS &amp; Invoice</h3><p>Bayar lewat QRIS, invoice otomatis, status pembayaran dicek langsung di panel.</p></article>
-            <article class="card"><span class="num">03</span><h3>Subdomain Otomatis</h3><p>Setiap server dapat subdomain sendiri lewat Cloudflare Tunnel. Bisa pasang domain kustom juga.</p></article>
-            <article class="card"><span class="num">04</span><h3>Backup Terjadwal</h3><p>Backup harian/mingguan/bulanan dengan retensi jelas. Kirim arsip ke Telegram bila mau.</p></article>
-            <article class="card"><span class="num">05</span><h3>Autoheal per Egg</h3><p>Server mati? Autoheal restart otomatis setelah beberapa kali gagal, dengan cooldown dan notifikasi.</p></article>
+            <article class="card"><span class="num">01</span><h3>Pterodactyl Control Panel</h3><p>Kelola server dari dashboard modern: console, file manager, startup, dan monitoring resource dalam satu tempat.</p></article>
+            <article class="card"><span class="num">02</span><h3>Instant Server Deployment</h3><p>Pilih paket, bayar, lalu server langsung siap dipakai. Tidak perlu tunggu manual.</p></article>
+            <article class="card"><span class="num">03</span><h3>QRIS &amp; Invoice</h3><p>Bayar lewat QRIS, invoice otomatis, status pembayaran dicek langsung di panel.</p></article>
+            <article class="card"><span class="num">04</span><h3>Subdomain Otomatis</h3><p>Setiap server dapat subdomain sendiri lewat Cloudflare Tunnel. Bisa pasang domain kustom juga.</p></article>
+            <article class="card"><span class="num">05</span><h3>Backup &amp; Autoheal</h3><p>Backup terjadwal dengan retensi jelas, autoheal restart otomatis, plus kirim arsip ke Telegram bila mau.</p></article>
             <article class="card"><span class="num">06</span><h3>Health Score</h3><p>Nilai kesehatan server 0–100: Wings, backup, domain, autoheal, dan status layanan jadi satu angka.</p></article>
         </div>
     </section>
 
     <section class="section wrap" id="harga">
         <div class="section-head">
-            <h2>Paket sederhana, harga jelas.</h2>
-            <p>Semua paket aktif 30 hari. Detail kuota dan add-on bisa dilihat di halaman pricing panel.</p>
+            <h2>GAME &amp; APPLICATION SERVER</h2>
+            <p>Hosting server berkinerja stabil dengan kontrol penuh melalui Pterodactyl Panel. Kelola aplikasi, bot, maupun game server dengan mudah melalui dashboard modern.</p>
+            <span class="cat-note">Affordable Hosting for Everyone.</span>
         </div>
         <div class="grid grid-3">
             <article class="card price">
-                <span class="label">Pelajar</span>
-                <h3>Untuk belajar &amp; tugas</h3>
-                <p class="amount">Rp5.000 <small>/ 30 hari</small></p>
+                <span class="label">Starter</span>
+                <h3>512 MB &middot; 50% CPU</h3>
+                <p class="spec">Disk 2 GB</p>
+                <p class="amount">Rp3.000 <small>/ 30 hari</small></p>
                 <ul>
-                    <li>Provision server instan</li>
-                    <li>Subdomain otomatis</li>
-                    <li>Backup harian</li>
-                    <li>Akses panel penuh</li>
+                    <li>Console Management</li>
+                    <li>File Manager &amp; SFTP Access</li>
+                    <li>Startup Configuration</li>
+                    <li>Resource Monitoring</li>
                 </ul>
-                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Pelajar</a>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Starter</a>
             </article>
             <article class="card price featured">
-                <span class="label">Hobby &middot; Populer</span>
-                <h3>Untuk project pribadi</h3>
-                <p class="amount">Rp10.000 <small>/ 30 hari</small></p>
+                <span class="label">Standard &middot; Populer</span>
+                <h3>2 GB &middot; 100% CPU</h3>
+                <p class="spec">Disk 8 GB</p>
+                <p class="amount">Rp8.000 <small>/ 30 hari</small></p>
                 <ul>
-                    <li>Semua fitur Pelajar</li>
-                    <li>Domain kustom</li>
-                    <li>Bandwidth top up</li>
-                    <li>Riwayat file &amp; restore per file</li>
+                    <li>Node.js, Python, Discord Bot, WhatsApp Bot</li>
+                    <li>Minecraft Server &amp; Custom Docker Image</li>
+                    <li>Multiple Egg Support</li>
+                    <li>Subdomain otomatis</li>
                 </ul>
-                <a class="btn" href="https://pnl.fazzlab.cloud/pricing">Pilih Hobby</a>
+                <a class="btn" href="https://pnl.fazzlab.cloud/pricing">Pilih Standard</a>
             </article>
             <article class="card price">
-                <span class="label">Pro-Pelajar</span>
-                <h3>Untuk kebutuhan serius</h3>
-                <p class="amount">Rp20.000 <small>/ 30 hari</small></p>
+                <span class="label">Enterprise</span>
+                <h3>8 GB &middot; 300% CPU</h3>
+                <p class="spec">Disk 35 GB</p>
+                <p class="amount">Rp30.000 <small>/ 30 hari</small></p>
                 <ul>
-                    <li>Semua fitur Hobby</li>
-                    <li>Secrets Vault</li>
-                    <li>Autoheal per egg</li>
+                    <li>Semua fitur paket di atas</li>
+                    <li>Resource monitoring penuh</li>
                     <li>Prioritas dukungan</li>
+                    <li>Cocok untuk produksi</li>
                 </ul>
-                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Pro</a>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Enterprise</a>
             </article>
         </div>
+        <p style="margin-top: 16px; font-size: 13px; color: var(--muted);">
+            Total 7 tier: Starter, Basic, Standard, Advanced, Premium, Ultimate, Enterprise —
+            <a href="https://pnl.fazzlab.cloud/pricing" style="color: var(--orange-soft); font-weight: 700;">lihat semua paket &rarr;</a>
+        </p>
+    </section>
+
+    <section class="section wrap" id="debian">
+        <div class="section-head">
+            <h2>DEBIAN CONTAINER</h2>
+            <p>Linux container berbasis Debian untuk menjalankan berbagai aplikasi dan kebutuhan development dengan harga terjangkau. Cocok untuk WhatsApp Bot, Discord Bot, REST API, Node.js, Python, dan aplikasi lainnya.</p>
+            <span class="cat-note">Bukan VPS KVM dan tidak menyediakan akses root penuh.</span>
+        </div>
+        <div class="grid grid-3">
+            <article class="card price">
+                <span class="label">Micro</span>
+                <h3>512 MB &middot; 50% CPU</h3>
+                <p class="spec">Disk 3 GB</p>
+                <p class="amount">Rp5.000 <small>/ 30 hari</small></p>
+                <ul>
+                    <li>Debian Linux Environment</li>
+                    <li>Docker Isolation</li>
+                    <li>Console &amp; SFTP Access</li>
+                    <li>Resource Monitoring</li>
+                </ul>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Micro</a>
+            </article>
+            <article class="card price featured">
+                <span class="label">Pro &middot; Populer</span>
+                <h3>4 GB &middot; 200% CPU</h3>
+                <p class="spec">Disk 20 GB</p>
+                <p class="amount">Rp25.000 <small>/ 30 hari</small></p>
+                <ul>
+                    <li>Node.js &amp; Python Support</li>
+                    <li>Custom Startup Command</li>
+                    <li>REST API &amp; Bot ready</li>
+                    <li>Subdomain otomatis</li>
+                </ul>
+                <a class="btn" href="https://pnl.fazzlab.cloud/pricing">Pilih Pro</a>
+            </article>
+            <article class="card price">
+                <span class="label">Standard</span>
+                <h3>3 GB &middot; 150% CPU</h3>
+                <p class="spec">Disk 12 GB</p>
+                <p class="amount">Rp18.000 <small>/ 30 hari</small></p>
+                <ul>
+                    <li>Semua fitur paket di atas</li>
+                    <li>Console Access penuh</li>
+                    <li>Monitoring resource</li>
+                    <li>Cocok untuk development</li>
+                </ul>
+                <a class="btn btn-ghost" href="https://pnl.fazzlab.cloud/pricing">Pilih Standard</a>
+            </article>
+        </div>
+        <p style="margin-top: 16px; font-size: 13px; color: var(--muted);">
+            Total 5 tier: Micro, Starter, Basic, Standard, Pro —
+            <a href="https://pnl.fazzlab.cloud/pricing" style="color: var(--orange-soft); font-weight: 700;">lihat semua paket &rarr;</a>
+        </p>
     </section>
 
     <section class="section wrap" id="cara">
@@ -579,7 +669,7 @@
             <p>Tidak ada formulir panjang. Tidak perlu konfigurasi manual.</p>
         </div>
         <div class="grid grid-3 steps">
-            <article class="card step"><h3>Pilih paket</h3><p>Buka halaman pricing, pilih paket yang cocok, lalu lanjut ke checkout.</p></article>
+            <article class="card step"><h3>Pilih paket</h3><p>Buka halaman pricing, pilih paket Game atau Debian Container yang cocok, lalu lanjut ke checkout.</p></article>
             <article class="card step"><h3>Bayar QRIS</h3><p>Scan QRIS, pembayaran diverifikasi otomatis. Bisa juga kirim bukti manual.</p></article>
             <article class="card step"><h3>Server aktif</h3><p>Provision berjalan sendiri. Cek alamat server dan mulai deploy aplikasi kamu.</p></article>
         </div>
@@ -599,7 +689,7 @@
 
 <footer class="site-footer">
     <div class="wrap footer-inner">
-        <span><strong style="color:#fafaf9;">FAZZLAB</strong> &middot; Panel server &amp; VPS.</span>
+        <span><strong style="color:#f5f5f4;">FAZZLAB</strong> &middot; Game &amp; Application Server &amp; Debian Container.</span>
         <span>
             <a href="https://pnl.fazzlab.cloud">Panel</a> &middot;
             <a href="https://pnl.fazzlab.cloud/giveaway">Giveaway</a> &middot;

@@ -29,11 +29,15 @@ class PlanRecommenderService
             ->where('created_at', '>=', now()->subDays(30))
             ->sum('total');
 
-        $slug = 'pelajar';
+        // Tier rekomendasi mengikuti paket GAME & APPLICATION SERVER terbaru.
+        $slug = 'game-starter';
+        $label = 'Starter';
         if ($servers >= 2 || $domains >= 2 || $spend >= 20000) {
-            $slug = 'pro-pelajar';
+            $slug = 'game-enterprise';
+            $label = 'Enterprise';
         } elseif ($servers >= 1 || $domains >= 1 || $spend >= 10000) {
-            $slug = 'hobby';
+            $slug = 'game-standard';
+            $label = 'Standard';
         }
 
         $plan = StorePlan::query()->where('slug', $slug)->where('active', 1)->first()
@@ -42,7 +46,7 @@ class PlanRecommenderService
         return [
             'plan' => $plan,
             'slug' => $plan?->slug ?? $slug,
-            'reason' => $this->reason($servers, $domains, $slug),
+            'reason' => $this->reason($servers, $domains, $label),
             'stats' => [
                 'servers' => $servers,
                 'domains' => $domains,
@@ -51,13 +55,8 @@ class PlanRecommenderService
         ];
     }
 
-    private function reason(int $servers, int $domains, string $slug): string
+    private function reason(int $servers, int $domains, string $label): string
     {
-        $label = match ($slug) {
-            'pro-pelajar' => 'Pro Pelajar',
-            'hobby' => 'Hobby',
-            default => 'Pelajar',
-        };
 
         return sprintf(
             'Untuk %d server dan %d domain aktif, paket %s paling cocok.',
